@@ -1,5 +1,6 @@
 // The season: money, parts, cargo, reputation. Pure data in, pure data out, so tests can play a whole career without a screen.
 import { TRACKS } from './tracks.js'; import { WEAPONS } from './race.js'; import { QUESTIONS } from './interviews.js';
+export { QUESTIONS };
 import { max, min, floor, clamp, makeRng } from '../core/math.js';
 export const CARS = {
   tadpole: { name: 'TADPOLE', price: 700, top: 28.8, acc: 15.4, grip: 53, brake: 40, hp: 95, mass: .85, off: .35, boot: 4, desc: 'Small, round and hard to discourage. Everybody starts here.' },
