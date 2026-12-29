@@ -30,7 +30,7 @@ Settings has an automatic throttle, if you would rather only steer. Pads and joy
 
 - **Fifteen circuits** in three leagues, over five places: harbour, canyon, snow, city and caldera. Jumps, bridges, tunnels, trains, trams, presses and lava.
 - **Seven rivals** who hold grudges. Wreck one, or insult one on the radio, and expect to hear about it on the track.
-- **The garage:** six kinds of part with three levels each, five cars, and eight weapons for the nose and the tail. Prices change every race, so patience pays.
+- **The garage:** six kinds of part with three levels each, five cars, and seven weapons for the nose and the tail. Prices change every race, so patience pays.
 - **The market:** buy fish where it is caught and ice where it is cold, sell them where they are missed. A full boot slows you down, and every wreck loses a crate. Some cargo interests the Inspector.
 - **The interviews:** four people with thirty-seven questions. Answers change your purse, your fame, your rivals and how closely the Bureau is watching. A promise you keep pays well.
 - **Easy, medium and hard.** On easy and medium the rivals relax a little each time you have to repeat a league. On hard they do not.
