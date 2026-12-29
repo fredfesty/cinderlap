@@ -1,0 +1,22 @@
+// The indoor scenes: the garage with your car on the turntable, and the interview chair.
+import { LIGHT } from './themes.js'; import { drawCar } from './scene.js'; import { trs, mulT, sin, cos, sat, lerp, PI, TAU, exp, smooth, xfT } from '../core/math.js';
+const room = (R, t, o = {}) => { for (const q of [0, 1]) { R.mesh('k_floor', trs(q * 21.9, 0, 0)); R.mesh('k_wall', trs(q * 21.9, 6.2, 0), { glow: .4 }); } R.mesh('k_bench', trs(-6.6, 4.6, 0, .1)); R.mesh('k_bench', trs(7.4, 4.9, 0, -.05)); for (const [x, y] of [[-3.4, 1.2], [3.6, 1.6], [0, -2.2]]) { const s = sin(t * .8 + x) * .02; R.mesh('k_lamp', trs(x, y, 5.1, 0, s, s), { tint: [.04, .20, .20], glow: .8 }); R.light(x, y, 4.7, 10, 17, 13, 8, o.air ?? .10); } R.mesh('r_tyres', trs(-4.6, 5.0, 0, .4)); R.mesh('r_tyres', trs(4.9, 4.7, 0, -.3)); R.mesh('r_crates', trs(9.3, 2.2, 0, .5), { tint: [.5, .3, .1], tint2: [.05, .3, .3] }); R.mesh('r_crates', trs(-9.2, 1.8, 0, -.4), { tint: [.4, .1, .05], tint2: [.05, .2, .3] }); };
+export class Stage {
+  constructor(R) { this.R = R; this.t = 0; this.a = -.7; this.look = { x: 0 }; this.sp = {}; }
+  // car: { model, paint, paint2, gear, front, rear }; side: where the car sits on screen, -1 left, 0 centre
+  garage(car, dt, { side = -1, close = 0, env = {}, crates = 0 } = {}) {
+    const R = this.R, t = this.t += dt; if (R.gr) R.setGround(null); R.begin(); room(R, t); R.mesh('k_table', trs(0, 0, 0, this.a)); this.a += dt * .32; if (this.last !== car.model) { this.pop = this.last ? 1 : 0; this.last = car.model; } this.pop = Math.max(0, (this.pop || 0) - dt * 3); const k = 1 - this.pop * this.pop * .25;
+    drawCar(R, car.model, trs(0, 0, .30 + this.pop * .8, this.a, 0, 0, k * 1.35), { tint: car.paint, tint2: car.paint2, gear: car.gear, hero: 1, steer: .25, glow: .5 }); for (let i = 0; i < Math.min(crates, 12); i++) R.mesh('p_ammo', trs(-3.9 - (i % 3) * 1.15, -1.0 - ((i / 3 | 0) % 2) * 1.1, .55 + (i / 6 | 0) * 1.0, i * .13, 0, 0, 1.1), { glow: .1 });
+    R.light(-3, -4, 3.5, 11, 9, 7.4, 5.6, .03); R.light(3.5, -3, 2.4, 9, 3, 7, 9, .03); const dx = side * -3.0, zoom = this.z = lerp(this.z ?? 0, close, 1 - exp(-dt * 5)), d = lerp(11.6, 9.2, zoom), ex = sin(t * .13) * .5; const cam = { eye: [dx + ex, -d, 5.0], at: [dx, .5, 1.15], up: [0, 0, 1], fov: .66 };
+    R.render(cam, Object.assign({}, LIGHT.garage, { focus: [0, 1, 0], shX: 13, shY: 11, shZ: 8, far: 60 }, env), t, dt || 1e-3);
+  }
+  // p: entry of PEOPLE; talk 0..1 while speaking; mood -1..1
+  person(p, who, dt, { talk = 0, env = {}, mood = 0 } = {}) {
+    const R = this.R, t = this.t += dt; if (R.gr) R.setGround(null); R.begin(); room(R, t, { air: .16 }); if (this.who !== who) { this.who = who; this.blink = 1; this.yaw = 0; this.cut = 1; }
+    this.blink -= dt; if (this.blink < -.13) this.blink = 1.2 + Math.random() * 3.2; const shut = this.blink < 0; this.mo = lerp(this.mo || 0, talk ? .25 + .75 * Math.abs(sin(t * 13.1) * sin(t * 7.7 + 1)) : .06, 1 - exp(-dt * 26)); const z = 3.05, X = 0, Y = -1.2, nod = sin(t * 1.3) * .03 + (talk ? sin(t * 6.1) * .035 : 0) - mood * .05, yaw = sin(t * .43) * .10 + (talk ? sin(t * 2.3) * .05 : 0) + .10, tilt = sin(t * .57 + 1) * .05;
+    const br = sin(t * 1.7) * .015, H = mulT(trs(X, Y, z + br, yaw, nod, tilt), trs(0, 0, 0)), s = p.skin; R.mesh(p.body, trs(X, Y, z - .02 + br * .6, yaw * .3), { hero: 1 }); R.mesh(p.head, H, { hero: 1 }); const [mx, my, mz, mw] = p.mouth; R.mesh('b_mouth', mulT(H, trs(mx, my, mz, 0, 0, 0, mw, 1, Math.max(.10, this.mo) * mw)), { hero: 1 }); const [ex, ey, ez, er] = p.eyes; if (shut) for (const q of [-1, 1]) R.mesh('b_lid', mulT(H, trs(ex * q, ey, ez, 0, 0, 0, er / .2 * 1.05)), { tint: s, hero: 1 });
+    if (who === 'pim') R.mesh('b_mic', trs(X + .95, Y - 1.35, z - 1.15, -.4, .25, .25, .9), { hero: 1 }); const c = p.rgb || (p.rgb = [1, 3, 5].map(i => (parseInt(p.colour.slice(i, i + 2), 16) / 255) ** 2.2)); R.light(X - 2.6, Y - 1.6, z + 1.3, 6.5, 9, 7.5, 6, .02); R.light(X + 2.6, Y + 1.0, z + .7, 6, c[0] * 26, c[1] * 26, c[2] * 26, .06); R.light(X - 1.5, Y + 3.8, z + .4, 8, c[0] * 14, c[1] * 14, c[2] * 14, .2);
+    const cam = { eye: [2.05 + sin(t * .21) * .12, -7.9, 3.25], at: [1.95, 0, 2.62], up: [0, 0, 1], fov: .60, cut: this.cut }; this.cut = 0; R.render(cam, Object.assign({}, LIGHT.garage, { key: [2.6, 2.2, 1.8], sky: [.12, .14, .20], focus: [X, Y, 2], shX: 6, shY: 6, shZ: 5, far: 50, vig: .55 }, env), t, dt || 1e-3);
+  }
+}
+void cos; void sat; void PI; void TAU; void smooth; void xfT;
