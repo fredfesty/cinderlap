@@ -24,7 +24,7 @@ You need a computer with a keyboard, a gamepad or a joystick. There are touch co
 | P or Esc / M / F | Start | Pause / sound / full screen |
 | G | | Graphics quality |
 
-Settings has an automatic throttle, if you would rather only steer. Pads and joysticks were tested with simulated devices only.
+Settings has separate volumes for music and effects, and an automatic throttle if you would rather only steer. Pads and joysticks were tested with simulated devices only.
 
 ## The season
 
